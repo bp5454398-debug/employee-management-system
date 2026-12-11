@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Calendar{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Attendance Calendar</li>
+{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-calendar me-2 text-primary"></i>Attendance Calendar</h4>
+
+<!-- Employee & Month Selector -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label fw-medium">Employee</label>
+                <select name="employee" class="form-select">
+                    <option value="">Select Employee</option>
+                    {% for emp in employees %}
+                    <option value="{{ emp.id }}" {% if employee_id == emp.id|stringformat:"d" %}selected{% endif %}>{{ emp.full_name }} ({{ emp.employee_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-medium">Month</label>
+                <select name="month" class="form-select">
+                    {% for m in "123456789" %}
+                    <option value="{{ forloop.counter }}" {% if month == forloop.counter %}selected{% endif %}>{{ forloop.counter }}</option>
+                    {% endfor %}
+                    <option value="10" {% if month == 10 %}selected{% endif %}>10</option>
+                    <option value="11" {% if month == 11 %}selected{% endif %}>11</option>
+                    <option value="12" {% if month == 12 %}selected{% endif %}>12</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-medium">Year</label>
+                <input type="number" name="year" value="{{ year }}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>View</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_employee %}
+<!-- Calendar Grid -->
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <a href="?employee={{ employee_id }}&month={{ prev_month }}&year={{ prev_year }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-chevron-left"></i></a>
+        <h5 class="mb-0">{{ month_name }} {{ year }} — {{ selected_employee.full_name }}</h5>
+        <a href="?employee={{ employee_id }}&month={{ next_month }}&year={{ next_year }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-chevron-right"></i></a>
+    </div>
+    <div class="card-body">
+        <div class="row row-cols-7 g-2 text-center mb-2">
+            <div class="col fw-bold small text-muted">Mon</div>
+            <div class="col fw-bold small text-muted">Tue</div>
+            <div class="col fw-bold small text-muted">Wed</div>
+            <div class="col fw-bold small text-muted">Thu</div>
+            <div class="col fw-bold small text-muted">Fri</div>
+            <div class="col fw-bold small text-muted">Sat</div>
+            <div class="col fw-bold small text-muted">Sun</div>
+        </div>
+        <div class="row row-cols-7 g-2 text-center">
+            {% for item in cal_data %}
+                {% if forloop.first %}
+                    {% for _ in "0123456" %}
+                        {% if forloop.counter0 < item.weekday %}
+                        <div class="col"><div class="calendar-day empty"></div></div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+                <div class="col">
+                    <div class="calendar-day {% if item.status == 'PRESENT' %}cal-present{% elif item.status == 'ABSENT' %}cal-absent{% elif item.status == 'LATE' %}cal-late{% elif item.status == 'LEAVE' %}cal-leave{% endif %}">
+                        <div class="cal-day-num">{{ item.day }}</div>
+                        {% if item.status %}
+                        <div class="cal-status small">{{ item.record.get_status_display }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <!-- Legend -->
+        <div class="d-flex gap-3 justify-content-center mt-4 flex-wrap">
+            <span><span class="cal-legend cal-present"></span> Present</span>
+            <span><span class="cal-legend cal-absent"></span> Absent</span>
+            <span><span class="cal-legend cal-late"></span> Late</span>
+            <span><span class="cal-legend cal-leave"></span> Leave</span>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

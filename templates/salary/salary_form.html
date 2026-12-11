@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit Salary Record{% else %}Add Salary Record{% endif %}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'salary:list' %}">Salary</a></li>
+<li class="breadcrumb-item active">{% if form.instance.pk %}Edit{% else %}Add{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header"><h5 class="mb-0"><i class="fas fa-money-bill me-2"></i>{% if form.instance.pk %}Edit{% else %}New{% endif %} Salary Record</h5></div>
+            <div class="card-body">
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label fw-medium">Employee</label>
+                            {{ form.employee }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Month</label>
+                            {{ form.month }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Year</label>
+                            {{ form.year }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-medium">Basic Salary</label>
+                            {{ form.basic_salary }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-medium">Bonus</label>
+                            {{ form.bonus }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-medium">Deductions</label>
+                            {{ form.deductions }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Payment Date</label>
+                            {{ form.payment_date }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Payment Status</label>
+                            {{ form.payment_status }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-medium">Notes</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+                    {% if form.errors %}
+                    <div class="alert alert-danger py-2">
+                        {% for field, errors in form.errors.items %}{% for e in errors %}{{ e }} {% endfor %}{% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Save</button>
+                        <a href="{% url 'salary:list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

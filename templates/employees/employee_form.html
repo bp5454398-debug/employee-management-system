@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}{% if form.instance.pk %}Edit Employee{% else %}Add Employee{% endif %}{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'employees:list' %}">Employees</a></li>
+<li class="breadcrumb-item active">{% if form.instance.pk %}Edit{% else %}Add{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-{% if form.instance.pk %}edit{% else %}user-plus{% endif %} me-2"></i>
+                    {% if form.instance.pk %}Edit Employee — {{ form.instance.full_name }}{% else %}Add New Employee{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Personal Information -->
+                    <h6 class="text-primary fw-bold mb-3"><i class="fas fa-user me-1"></i> Personal Information</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Full Name <span class="text-danger">*</span></label>
+                            {{ form.full_name }}
+                            {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Email <span class="text-danger">*</span></label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-medium">Phone <span class="text-danger">*</span></label>
+                            {{ form.phone }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-medium">Date of Birth</label>
+                            {{ form.date_of_birth }}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-medium">Gender <span class="text-danger">*</span></label>
+                            {{ form.gender }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Blood Group</label>
+                            {{ form.blood_group }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Emergency Contact</label>
+                            {{ form.emergency_contact }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-medium">Address</label>
+                            {{ form.address }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Profile Picture</label>
+                            {{ form.profile_picture }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Professional Information -->
+                    <h6 class="text-primary fw-bold mb-3"><i class="fas fa-briefcase me-1"></i> Professional Information</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Department</label>
+                            {{ form.department }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Designation <span class="text-danger">*</span></label>
+                            {{ form.designation }}
+                            {% if form.designation.errors %}<div class="text-danger small mt-1">{{ form.designation.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Manager</label>
+                            {{ form.manager }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Salary</label>
+                            {{ form.salary }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Date of Joining <span class="text-danger">*</span></label>
+                            {{ form.date_of_joining }}
+                            {% if form.date_of_joining.errors %}<div class="text-danger small mt-1">{{ form.date_of_joining.errors.0 }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Employment Status</label>
+                            {{ form.employment_status }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-medium">Linked User Account</label>
+                            {{ form.user }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Additional Info -->
+                    <h6 class="text-primary fw-bold mb-3"><i class="fas fa-info-circle me-1"></i> Additional Information</h6>
+                    <div class="row">
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-medium">Skills</label>
+                            {{ form.skills }}
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label fw-medium">Notes</label>
+                            {{ form.notes }}
+                        </div>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>{% if form.instance.pk %}Update{% else %}Save{% endif %} Employee
+                        </button>
+                        <a href="{% url 'employees:list' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

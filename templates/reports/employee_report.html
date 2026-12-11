@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Employee Report{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'reports:dashboard' %}">Reports</a></li>
+<li class="breadcrumb-item active">Employee Report</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-file-alt me-2 text-primary"></i>Employee Report</h4>
+    <div class="d-flex gap-2">
+        <a href="?{{ request.GET.urlencode }}&export=csv" class="btn btn-outline-success btn-sm"><i class="fas fa-file-csv me-1"></i>CSV</a>
+        <a href="?{{ request.GET.urlencode }}&export=excel" class="btn btn-outline-primary btn-sm"><i class="fas fa-file-excel me-1"></i>Excel</a>
+        <a href="?{{ request.GET.urlencode }}&export=pdf" class="btn btn-outline-danger btn-sm"><i class="fas fa-file-pdf me-1"></i>PDF</a>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <select name="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept in departments %}
+                    <option value="{{ dept.id }}" {% if current_department == dept.id|stringformat:"d" %}selected{% endif %}>{{ dept.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i> Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Department</th><th>Designation</th><th>Status</th><th>Joined</th></tr></thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr>
+                        <td>{{ emp.employee_id }}</td>
+                        <td class="fw-medium">{{ emp.full_name }}</td>
+                        <td>{{ emp.email }}</td>
+                        <td>{{ emp.phone }}</td>
+                        <td>{{ emp.department.name|default:"-" }}</td>
+                        <td>{{ emp.designation }}</td>
+                        <td><span class="badge {% if emp.employment_status == 'ACTIVE' %}bg-success{% else %}bg-secondary{% endif %}">{{ emp.get_employment_status_display }}</span></td>
+                        <td>{{ emp.date_of_joining|date:"M d, Y" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center py-4 text-muted">No data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+<!-- Sidebar Navigation -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <i class="fas fa-building-user"></i>
+            <span class="sidebar-logo-text">EMS Pro</span>
+        </div>
+        <button class="sidebar-toggle-btn d-lg-none" id="sidebarCloseBtn">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <ul class="sidebar-menu">
+            <!-- Dashboard -->
+            <li class="sidebar-item">
+                <a href="{% url 'dashboard:home' %}" class="sidebar-link {% if request.resolver_match.app_name == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Employees -->
+            <li class="sidebar-item">
+                <a href="{% url 'employees:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'employees' %}active{% endif %}">
+                    <i class="fas fa-users"></i>
+                    <span>Employees</span>
+                </a>
+            </li>
+
+            <!-- Departments -->
+            <li class="sidebar-item">
+                <a href="{% url 'departments:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'departments' %}active{% endif %}">
+                    <i class="fas fa-sitemap"></i>
+                    <span>Departments</span>
+                </a>
+            </li>
+
+            <!-- Attendance -->
+            <li class="sidebar-item">
+                <a href="#attendanceSubmenu" data-bs-toggle="collapse" class="sidebar-link {% if request.resolver_match.app_name == 'attendance' %}active{% endif %}">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Attendance</span>
+                    <i class="fas fa-chevron-down ms-auto sidebar-chevron"></i>
+                </a>
+                <ul class="collapse sidebar-submenu {% if request.resolver_match.app_name == 'attendance' %}show{% endif %}" id="attendanceSubmenu">
+                    {% if is_admin %}
+                    <li><a href="{% url 'attendance:mark' %}"><i class="fas fa-pen"></i> Mark Attendance</a></li>
+                    {% endif %}
+                    <li><a href="{% url 'attendance:calendar' %}"><i class="fas fa-calendar"></i> Calendar</a></li>
+                    <li><a href="{% url 'attendance:monthly_report' %}"><i class="fas fa-chart-bar"></i> Monthly Report</a></li>
+                </ul>
+            </li>
+
+            <!-- Leave Management -->
+            <li class="sidebar-item">
+                <a href="#leaveSubmenu" data-bs-toggle="collapse" class="sidebar-link {% if request.resolver_match.app_name == 'leaves' %}active{% endif %}">
+                    <i class="fas fa-plane-departure"></i>
+                    <span>Leave</span>
+                    {% if is_admin and pending_leaves_count > 0 %}
+                    <span class="badge bg-warning ms-auto">{{ pending_leaves_count }}</span>
+                    {% else %}
+                    <i class="fas fa-chevron-down ms-auto sidebar-chevron"></i>
+                    {% endif %}
+                </a>
+                <ul class="collapse sidebar-submenu {% if request.resolver_match.app_name == 'leaves' %}show{% endif %}" id="leaveSubmenu">
+                    <li><a href="{% url 'leaves:apply' %}"><i class="fas fa-plus-circle"></i> Apply Leave</a></li>
+                    <li><a href="{% url 'leaves:my_leaves' %}"><i class="fas fa-list"></i> My Leaves</a></li>
+                    {% if is_admin %}
+                    <li><a href="{% url 'leaves:list' %}"><i class="fas fa-tasks"></i> All Requests</a></li>
+                    {% endif %}
+                </ul>
+            </li>
+
+            <!-- Salary -->
+            <li class="sidebar-item">
+                <a href="{% url 'salary:list' %}" class="sidebar-link {% if request.resolver_match.app_name == 'salary' %}active{% endif %}">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <span>Salary</span>
+                </a>
+            </li>
+
+            <!-- Reports -->
+            <li class="sidebar-item">
+                <a href="{% url 'reports:dashboard' %}" class="sidebar-link {% if request.resolver_match.app_name == 'reports' %}active{% endif %}">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Reports</span>
+                </a>
+            </li>
+
+            {% if is_admin %}
+            <li class="sidebar-divider"></li>
+            <li class="sidebar-heading">Administration</li>
+
+            <!-- Admin Panel -->
+            <li class="sidebar-item">
+                <a href="/admin/" class="sidebar-link" target="_blank">
+                    <i class="fas fa-cogs"></i>
+                    <span>Admin Panel</span>
+                    <i class="fas fa-external-link-alt ms-auto" style="font-size:0.7rem;"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="sidebar-footer">
+        <div class="d-flex align-items-center">
+            {% if user.profile_image %}
+            <img src="{{ user.profile_image.url }}" alt="Avatar" class="sidebar-avatar">
+            {% else %}
+            <div class="sidebar-avatar-placeholder">
+                <i class="fas fa-user"></i>
+            </div>
+            {% endif %}
+            <div class="ms-2 sidebar-user-info">
+                <div class="sidebar-user-name">{{ user.get_full_name|default:user.username }}</div>
+                <div class="sidebar-user-role">{{ user.get_role_display }}</div>
+            </div>
+        </div>
+    </div>
+</aside>
+
+<!-- Sidebar Overlay (mobile) -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>

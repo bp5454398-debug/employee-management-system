@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Leave Requests{% endblock %}
+{% block breadcrumb %}<li class="breadcrumb-item active">Leave Requests</li>{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-tasks me-2 text-primary"></i>All Leave Requests</h4>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <form method="GET" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <input type="text" name="search" value="{{ current_search }}" class="form-control" placeholder="Search by name...">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if current_status == val %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-filter"></i></button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr><th>Employee</th><th>Type</th><th>Duration</th><th>Days</th><th>Reason</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for leave in leaves %}
+                    <tr>
+                        <td class="fw-medium">{{ leave.employee.full_name }}</td>
+                        <td><span class="badge bg-primary-subtle text-primary">{{ leave.get_leave_type_display }}</span></td>
+                        <td><small>{{ leave.start_date|date:"M d" }} — {{ leave.end_date|date:"M d, Y" }}</small></td>
+                        <td>{{ leave.duration_days }}</td>
+                        <td><small>{{ leave.reason|truncatewords:8 }}</small></td>
+                        <td>
+                            <span class="badge {% if leave.status == 'APPROVED' %}bg-success{% elif leave.status == 'REJECTED' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ leave.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if leave.status == 'PENDING' %}
+                            <a href="{% url 'leaves:respond' leave.pk %}" class="btn btn-sm btn-outline-primary"><i class="fas fa-reply"></i> Respond</a>
+                            {% else %}
+                            <small class="text-muted">{{ leave.approved_by.get_full_name|default:"-" }}</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No leave requests</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+{% include "components/pagination.html" %}
+{% endblock %}

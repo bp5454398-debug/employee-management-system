@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Monthly Attendance Report{% endblock %}
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{% url 'attendance:calendar' %}">Attendance</a></li>
+<li class="breadcrumb-item active">Monthly Report</li>
+{% endblock %}
+
+{% block content %}
+<h4 class="fw-bold mb-4"><i class="fas fa-chart-bar me-2 text-primary"></i>Monthly Attendance Report — {{ month_name }} {{ year }}</h4>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Department</th>
+                        <th class="text-center text-success">Present</th>
+                        <th class="text-center text-danger">Absent</th>
+                        <th class="text-center text-info">Leave</th>
+                        <th class="text-center text-warning">Late</th>
+                        <th class="text-center text-secondary">Half Day</th>
+                        <th class="text-center">Total Days</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in report_data %}
+                    <tr>
+                        <td class="fw-medium">{{ item.employee.full_name }}</td>
+                        <td>{{ item.employee.department.name|default:"-" }}</td>
+                        <td class="text-center"><span class="badge bg-success">{{ item.stats.present }}</span></td>
+                        <td class="text-center"><span class="badge bg-danger">{{ item.stats.absent }}</span></td>
+                        <td class="text-center"><span class="badge bg-info">{{ item.stats.leave }}</span></td>
+                        <td class="text-center"><span class="badge bg-warning">{{ item.stats.late }}</span></td>
+                        <td class="text-center"><span class="badge bg-secondary">{{ item.stats.half_day }}</span></td>
+                        <td class="text-center">{{ item.stats.total_days }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" class="text-center text-muted py-4">No data</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

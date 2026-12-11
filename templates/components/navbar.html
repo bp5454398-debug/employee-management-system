@@ -1,0 +1,68 @@
+<!-- Top Navbar -->
+<header class="top-navbar">
+    <div class="d-flex align-items-center">
+        <!-- Sidebar Toggle (mobile) -->
+        <button class="btn btn-link sidebar-toggle-btn d-lg-none me-2" id="sidebarToggleBtn">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <!-- Page Title -->
+        <h1 class="page-title mb-0">{% block page_title %}Dashboard{% endblock %}</h1>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <!-- Search -->
+        <div class="navbar-search d-none d-md-block">
+            <form action="{% url 'employees:list' %}" method="GET" class="position-relative">
+                <input type="text" name="search" class="form-control search-input"
+                       placeholder="Search employees..." autocomplete="off">
+                <i class="fas fa-search search-icon"></i>
+            </form>
+        </div>
+
+        <!-- Dark Mode Toggle -->
+        <button class="btn btn-icon" id="darkModeToggle" title="Toggle Dark Mode">
+            <i class="fas fa-moon" id="darkModeIcon"></i>
+        </button>
+
+        <!-- Notifications -->
+        {% if is_admin and pending_leaves_count > 0 %}
+        <a href="{% url 'leaves:list' %}?status=PENDING" class="btn btn-icon position-relative">
+            <i class="fas fa-bell"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem;">
+                {{ pending_leaves_count }}
+            </span>
+        </a>
+        {% else %}
+        <button class="btn btn-icon">
+            <i class="fas fa-bell"></i>
+        </button>
+        {% endif %}
+
+        <!-- User Dropdown -->
+        <div class="dropdown">
+            <button class="btn navbar-profile-btn dropdown-toggle d-flex align-items-center gap-2" type="button"
+                    data-bs-toggle="dropdown" aria-expanded="false">
+                {% if user.profile_image %}
+                <img src="{{ user.profile_image.url }}" alt="Avatar" class="navbar-avatar">
+                {% else %}
+                <div class="navbar-avatar-placeholder">
+                    <i class="fas fa-user"></i>
+                </div>
+                {% endif %}
+                <span class="d-none d-md-inline fw-medium">{{ user.get_full_name|default:user.username }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg">
+                <li class="dropdown-header">
+                    <strong>{{ user.get_full_name|default:user.username }}</strong><br>
+                    <small class="text-muted">{{ user.email }}</small>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}"><i class="fas fa-user-circle me-2"></i>Profile</a></li>
+                <li><a class="dropdown-item" href="{% url 'accounts:change_password' %}"><i class="fas fa-key me-2"></i>Change Password</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</header>
